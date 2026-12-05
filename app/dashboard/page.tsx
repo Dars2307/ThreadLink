@@ -71,6 +71,14 @@ export default async function HomePage() {
     readyAgents,
     detectedAgents: profiles.filter((p) => p.detected.installed === true || p.detectedAt).length,
   });
+
+  // Chats is the account home. Keep this legacy dashboard route working as a
+  // stable entry point, but avoid rendering a second copy of the attention
+  // queue, projects, stats, activity, and notifications here. First-run
+  // onboarding is rendered on Chats so new accounts keep an actionable path.
+  void firstRun;
+  redirect("/dashboard/chats");
+
   const projectChoices = (rooms ?? [])
     .filter((r) => !r.archived)
     .map((r, i) => ({ key: `p${i}`, name: r.name, id: r.roomId }));
