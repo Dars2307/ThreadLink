@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ChatListRow, GroupManager, NewChatForm, type Choice } from "@/components/dashboard/chats";
+import { OnboardingCard } from "@/components/dashboard/onboarding";
 import { LoadError, PageHeader, Shell } from "@/components/dashboard/shell";
-import { buttonStyles, Card, CardTitle, cx, EmptyState } from "@/components/ui";
+import { Badge, buttonStyles, Card, CardTitle, cx, EmptyState } from "@/components/ui";
 import {
   chatHref,
   chatListHref,
@@ -14,7 +15,18 @@ import {
   type ChatListQuery,
 } from "@/lib/dashboard/chats";
 import { loadChatGroups, loadChats } from "@/lib/dashboard/chats-data";
-import { loadNow, loadProjectChoices } from "@/lib/dashboard/data";
+import {
+  loadAccount,
+  loadNow,
+  loadProjectChoices,
+  loadProviders,
+  loadTeam,
+} from "@/lib/dashboard/data";
+import { onboarding } from "@/lib/dashboard/onboarding";
+import { profileHealth } from "@/lib/dashboard/agents";
+import { providerDisplay } from "@/lib/dashboard/providers-display";
+import { healthFreshness } from "@/lib/dashboard/timeline";
+import { deriveNotifications, EMPTY_TEAM } from "@/lib/dashboard/pages";
 
 export const metadata: Metadata = { title: "Chats · ThreadLink" };
 
@@ -52,11 +64,14 @@ export default async function ChatsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = parseChatListQuery(await searchParams);
-  const [chats, groups, rooms, now] = await Promise.all([
+  const [chats, groups, rooms, now, account, providers, team] = await Promise.all([
     loadChats(),
     loadChatGroups(),
     loadProjectChoices(),
     loadNow(),
+    loadAccount(),
+    loadProviders(),
+    loadTeam(),
   ]);
   if (!chats) return <LoadError what="your chats" />;
   const projects = (rooms ?? []).filter((r) => !r.archived);
@@ -72,8 +87,53 @@ export default async function ChatsPage({
     id: handles[g.key]!.groupId!,
   }));
 
+  const readyAgents = (providers?.profiles ?? [])
+    .filter((p) => {
+      const h = profileHealth(p);
+      return account && healthFreshness(h.health, h.checkedAt, account.now).state === "ready";
+    })
+    .map((p) => providerDisplay(p.provider).name);
+  const firstRun = onboarding({
+    chats: chats.length,
+    readyAgents,
+    detectedAgents: (providers?.profiles ?? []).filter(
+      (p) => p.detected.installed === true || p.detectedAt,
+    ).length,
+  });
+  const notifications = account ? deriveNotifications(account, team ?? EMPTY_TEAM).view : null;
+  const offlineOnly =
+    notifications?.needsYou === 0
+      ? notifications.items.filter(
+          (item) => item.tone === "neutral" && item.title.includes("offline"),
+        )
+      : [];
+
   return (
     <Shell>
+      <OnboardingCard model={firstRun} projects={projectChoices} />
+      {offlineOnly.length ? (
+        <Card labelledBy="offline-title">
+          <CardTitle
+            id="offline-title"
+            action={
+              <Link href="/dashboard/devices" className="text-accent text-sm">
+                Devices
+              </Link>
+            }
+          >
+            <span className="flex items-center gap-2">
+              Device status <Badge tone="neutral">Info</Badge>
+            </span>
+          </CardTitle>
+          <ul className="flex flex-col gap-2">
+            {offlineOnly.map((item) => (
+              <li key={item.key} className="text-muted text-sm">
+                {item.title}. {item.detail}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <PageHeader
         title="Chats"
         description="Chat with one agent, two, or the whole team. Projects decide which folder the work happens in."
