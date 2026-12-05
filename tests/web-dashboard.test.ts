@@ -38,6 +38,7 @@ import type { OwnerRuntime } from "@/lib/runtimes/queries";
 import type { OwnerSession } from "@/lib/sessions/queries";
 import type { RecentTask } from "@/lib/tasks/queries";
 import type { OwnerJobSummary } from "@/lib/team/queries";
+import { onboarding } from "@/lib/dashboard/onboarding";
 
 // ---------------------------------------------------------------------------
 // Fixtures: every identifier is a real-looking ThreadLink id, so a leak shows.
@@ -460,6 +461,52 @@ describe("Home", () => {
     };
     expect(deriveHome(account, withCodex).view.counts.find((c) => c.key === "agents")!.value).toBe(
       2,
+    );
+  });
+});
+
+describe("Chats-first entry fixtures", () => {
+  it("gives a new account without agents an actionable first-run path", () => {
+    const view = onboarding({ chats: 0, readyAgents: [], detectedAgents: 0 });
+    expect(view.show).toBe(true);
+    expect(view.steps[0]).toMatchObject({
+      title: "Connect your coding agents",
+      state: "current",
+      href: "/dashboard/agents",
+    });
+    expect(view.steps[1]).toMatchObject({ state: "todo", href: "/dashboard/chats#new-chat" });
+  });
+
+  it("routes a pending chat decision into the existing Chats attention queue", () => {
+    const decision = deriveNotifications(account, team).view.items.find((i) =>
+      i.title.includes("needs your decision"),
+    );
+    expect(decision).toMatchObject({
+      tone: "warning",
+      href: "/dashboard/chats?show=attention",
+    });
+  });
+
+  it("keeps an offline-device-only state neutral", () => {
+    const offlineOnly = deriveNotifications(
+      {
+        ...account,
+        links: [],
+        sessions: [],
+        tasks: [],
+        runtimes: [
+          runtime({
+            runtimeId: RUNTIME_OLD,
+            label: "Old desktop",
+            lastSeenAt: "2026-09-06T12:00:00Z",
+          }),
+        ],
+      },
+      EMPTY_TEAM,
+    ).view;
+    expect(offlineOnly.needsYou).toBe(0);
+    expect(offlineOnly.items).toContainEqual(
+      expect.objectContaining({ title: "Old desktop is offline", tone: "neutral" }),
     );
   });
 });
