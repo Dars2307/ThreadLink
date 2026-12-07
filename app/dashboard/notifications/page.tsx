@@ -29,7 +29,7 @@ export default async function NotificationsPage() {
         badge={view.needsYou ? `${view.needsYou} need you` : undefined}
         tone="warning"
       />
-      <Card>
+      <Card className="tl-notification-card">
         {view.items.length === 0 ? (
           <EmptyState title="You're all caught up">Nothing needs your attention.</EmptyState>
         ) : (

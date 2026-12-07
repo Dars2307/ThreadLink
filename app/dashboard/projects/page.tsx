@@ -63,7 +63,7 @@ export default async function ProjectsPage({
       {view.projects.map((p) => {
         const roomId = handles[p.key]!.roomId!;
         return (
-          <Card key={p.key} as="article" labelledBy={`${p.key}-title`}>
+          <Card key={p.key} as="article" labelledBy={`${p.key}-title`} className="tl-project-card">
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">

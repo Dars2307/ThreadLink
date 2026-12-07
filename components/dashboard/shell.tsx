@@ -5,7 +5,7 @@ import { Badge, type Tone } from "@/components/ui";
 /** Shared page frame for the signed-in app. */
 export function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="tl-page mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       {children}
     </div>
   );
@@ -27,7 +27,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-2">
+    <header className="tl-page-heading flex flex-col gap-2">
       {eyebrow ? <p className="text-subtle text-xs font-medium tracking-wide uppercase">{eyebrow}</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">

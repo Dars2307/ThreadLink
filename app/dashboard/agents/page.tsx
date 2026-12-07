@@ -85,7 +85,7 @@ export default async function AgentsPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {agents.map((a) => (
-              <Card key={a.key} as="article" labelledBy={`${a.key}-title`}>
+              <Card key={a.key} as="article" labelledBy={`${a.key}-title`} className="tl-agent-card">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 id={`${a.key}-title`} className="text-base font-semibold tracking-tight">

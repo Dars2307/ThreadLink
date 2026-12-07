@@ -474,7 +474,7 @@ describe("Chats-first entry fixtures", () => {
       state: "current",
       href: "/dashboard/agents",
     });
-    expect(view.steps[1]).toMatchObject({ state: "todo", href: "/dashboard/chats#new-chat" });
+    expect(view.steps[1]).toMatchObject({ state: "todo", href: "/dashboard/new-chat" });
   });
 
   it("routes a pending chat decision into the existing Chats attention queue", () => {

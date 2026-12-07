@@ -59,7 +59,7 @@ export function KeyboardShortcuts({ chatOrder }: { chatOrder: string[] }) {
         }
         case "new_chat":
           e.preventDefault();
-          router.push("/dashboard/chats#new-chat");
+          router.push("/dashboard/new-chat");
           return;
         case "next_chat":
         case "prev_chat": {

@@ -213,7 +213,7 @@ function Rail({
           <span className="flex-1">Search chats</span>
           <kbd className="border-border rounded border px-1.5 font-mono text-[11px]">Ctrl K</kbd>
         </Link>
-        <Link href="/dashboard/chats#new-chat" id={newChatId} onClick={onNavigate} className={ROW}>
+        <Link href="/dashboard/new-chat" id={newChatId} onClick={onNavigate} className={ROW}>
           <span className="tl-nav-icon">
             <SquarePen aria-hidden className="size-[15px]" />
           </span>
@@ -271,7 +271,7 @@ function Rail({
                 ))
               ) : (
                 <Link
-                  href="/dashboard/chats#new-chat"
+                  href="/dashboard/new-chat"
                   onClick={onNavigate}
                   className="text-muted hover:bg-active flex h-7 items-center rounded-md px-2 text-[13px]"
                 >

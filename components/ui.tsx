@@ -8,9 +8,9 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
 
 export const buttonStyles = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground shadow-card transition-colors hover:bg-accent-hover disabled:opacity-60",
+    "tl-button-primary inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-foreground shadow-card transition-colors hover:bg-accent-hover disabled:opacity-60",
   secondary:
-    "inline-flex items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted disabled:opacity-60",
+    "tl-button-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted disabled:opacity-60",
   ghost:
     "inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:opacity-60",
   danger:
@@ -32,7 +32,7 @@ export function Card({
     <Tag
       aria-labelledby={labelledBy}
       className={cx(
-        "border-border bg-surface shadow-card rounded-2xl border p-5 sm:p-6",
+        "tl-material border-border bg-surface shadow-card rounded-2xl border p-5 sm:p-6",
         className,
       )}
     >

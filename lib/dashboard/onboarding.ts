@@ -48,7 +48,7 @@ export function onboarding(facts: {
         detail:
           "Pick the project folder the agents should work in and how they work: Solo, Builder + Reviewer, or the whole Team.",
         state: chatDone ? "done" : agentsDone ? "current" : "todo",
-        href: "/dashboard/chats#new-chat",
+        href: "/dashboard/new-chat",
         cta: "New chat",
       },
     ],

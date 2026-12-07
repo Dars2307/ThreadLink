@@ -133,7 +133,7 @@ export default async function SettingsPage() {
           <Link
             key={m.href}
             href={m.href}
-            className="border-border bg-surface shadow-card hover:border-border-strong hover:bg-surface-muted/50 group flex flex-col gap-1.5 rounded-2xl border p-5 transition-colors"
+            className="tl-settings-link border-border bg-surface shadow-card hover:border-border-strong hover:bg-surface-muted/50 group flex flex-col gap-1.5 rounded-2xl border p-5 transition-colors"
           >
             <span className="text-sm font-semibold">
               {m.title}

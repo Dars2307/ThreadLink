@@ -35,19 +35,19 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-3 text-sm">
           <Show when="signed-out">
-            <SignInButton forceRedirectUrl="/dashboard/chats">
+            <SignInButton forceRedirectUrl="/dashboard">
               <button type="button" className={buttonStyles.ghost}>
                 Sign in
               </button>
             </SignInButton>
-            <SignUpButton forceRedirectUrl="/dashboard/chats">
+            <SignUpButton forceRedirectUrl="/dashboard">
               <button type="button" className={buttonStyles.primary}>
                 Sign up
               </button>
             </SignUpButton>
           </Show>
           <Show when="signed-in">
-            <Link href="/dashboard/chats" className={buttonStyles.ghost}>
+            <Link href="/dashboard" className={buttonStyles.ghost}>
               Dashboard
             </Link>
             <UserButton />
