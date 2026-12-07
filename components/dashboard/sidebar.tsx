@@ -56,7 +56,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 const ROW =
-  "flex h-8 min-w-0 items-center gap-2 rounded-md px-2 text-sm text-foreground transition-colors hover:bg-active motion-reduce:transition-none";
+  "tl-nav-row flex h-10 min-w-0 items-center gap-2 rounded-xl px-1.5 text-sm text-foreground motion-reduce:transition-none";
 
 function NavRow({
   href,
@@ -78,9 +78,11 @@ function NavRow({
       href={href}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
-      className={cx(ROW, active && "bg-active font-medium")}
+      className={cx(ROW, active && "tl-nav-row-active font-medium")}
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
+      <span className={cx("tl-nav-icon", active && "tl-nav-icon-active")}>
+        <Icon aria-hidden className="size-[15px]" />
+      </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {trailing}
     </Link>
@@ -212,7 +214,9 @@ function Rail({
           <kbd className="border-border rounded border px-1.5 font-mono text-[11px]">Ctrl K</kbd>
         </Link>
         <Link href="/dashboard/chats#new-chat" id={newChatId} onClick={onNavigate} className={ROW}>
-          <SquarePen aria-hidden className="size-4" />
+          <span className="tl-nav-icon">
+            <SquarePen aria-hidden className="size-[15px]" />
+          </span>
           New chat
         </Link>
       </div>
@@ -227,14 +231,16 @@ function Rail({
             active={isActive(pathname, "/dashboard")}
             onNavigate={onNavigate}
           />
-          <div className={cx(ROW, "p-0 pr-0.5", onChats && "font-medium")}>
+          <div className={cx(ROW, "p-0 pr-0.5", onChats && "tl-nav-row-active font-medium")}>
             <Link
               href="/dashboard/chats"
               onClick={onNavigate}
               aria-current={pathname === "/dashboard/chats" ? "page" : undefined}
               className="flex h-8 min-w-0 flex-1 items-center gap-2 pl-2"
             >
-              <MessagesSquare aria-hidden className="size-4 shrink-0" />
+              <span className={cx("tl-nav-icon", onChats && "tl-nav-icon-active")}>
+                <MessagesSquare aria-hidden className="size-[15px]" />
+              </span>
               <span className="truncate">Chats</span>
             </Link>
             <button
@@ -342,9 +348,20 @@ function Rail({
             href="/dashboard/projects"
             onClick={onNavigate}
             aria-current={pathname === "/dashboard/projects" ? "page" : undefined}
-            className={cx(ROW, "text-subtle", pathname === "/dashboard/projects" && "bg-active")}
+            className={cx(
+              ROW,
+              "text-subtle",
+              pathname === "/dashboard/projects" && "tl-nav-row-active text-foreground",
+            )}
           >
-            <Ellipsis aria-hidden className="size-4" />
+            <span
+              className={cx(
+                "tl-nav-icon",
+                pathname === "/dashboard/projects" && "tl-nav-icon-active",
+              )}
+            >
+              <Ellipsis aria-hidden className="size-[15px]" />
+            </span>
             {projects.length ? "More" : "All projects"}
           </Link>
         </nav>
