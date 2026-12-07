@@ -473,7 +473,7 @@ export function Sidebar({
             aria-modal="true"
             aria-label="Navigation"
             tabIndex={-1}
-            className="tl-side border-line-soft relative flex h-full w-[min(17rem,88vw)] flex-col gap-2 border-r p-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none"
+            className="tl-side tl-sidebar border-line-soft relative flex h-full w-[min(17rem,88vw)] flex-col gap-3 border-r p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] outline-none"
           >
             <Rail
               pathname={pathname}
@@ -493,7 +493,7 @@ export function Sidebar({
       ) : (
         <aside
           aria-label="Sidebar"
-          className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-2 p-2 lg:flex"
+          className="tl-sidebar sticky top-0 hidden h-dvh w-[17rem] shrink-0 flex-col gap-3 p-3 lg:flex"
         >
           <Rail
             pathname={pathname}

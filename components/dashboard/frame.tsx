@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Backdrop } from "@/components/dashboard/backdrop";
+import { AnimatedDotField } from "@/components/ui/animated-dot-field";
 import { cx } from "@/components/ui";
 import type { Backdrop as BackdropKind } from "@/lib/dashboard/appearance";
 
@@ -46,11 +47,11 @@ export function DashboardFrame({
         id="main"
         className={cx(
           // The inset card (shadcn "sidebar inset"): frosted, hairline border, soft shadow.
-          "tl-inset lg:border-line-soft lg:shadow-float min-w-0 flex-1 lg:my-2 lg:mr-2 lg:rounded-[14px] lg:border",
+          "tl-inset relative isolate lg:border-line-soft lg:shadow-float min-w-0 flex-1 lg:my-2 lg:mr-2 lg:rounded-[14px] lg:border",
           chat ? "flex min-h-0 flex-col overflow-hidden" : "lg:min-h-[calc(100dvh-1rem)]",
         )}
       >
-        {children}
+        {chat ? children : <><AnimatedDotField /><div className="relative z-10">{children}</div></>}
       </main>
       {after}
     </div>

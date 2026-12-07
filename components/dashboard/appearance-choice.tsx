@@ -9,10 +9,9 @@ import { persistBackdrop, persistMotion } from "@/lib/dashboard/appearance-clien
 
 /** A small preview swatch per backdrop (static; the real one moves). */
 const SWATCH: Record<Backdrop, string> = {
-  aurora:
-    "radial-gradient(circle at 85% 0%, var(--bd-indigo), transparent 60%), radial-gradient(circle at 10% 100%, var(--bd-clay), transparent 60%), radial-gradient(circle at 100% 85%, var(--bd-teal), transparent 60%), var(--bd-base)",
-  dusk: "radial-gradient(circle at 70% 0%, var(--bd-violet), transparent 65%), var(--bd-dusk)",
-  grid: "radial-gradient(circle at 1px 1px, var(--bd-dot) 1px, transparent 0) 0 0 / 8px 8px, var(--bd-grid-base)",
+  aurora: "var(--bd-base)",
+  dusk: "var(--bd-dusk)",
+  grid: "var(--bd-grid-base)",
   plain: "var(--bd-plain)",
 };
 
