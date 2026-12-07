@@ -22,7 +22,7 @@ export default async function NewChatPage() {
     id: project.roomId,
   }));
   const groupChoices: Choice[] = (groups ?? []).map((group) => ({
-    key: group.key,
+    key: group.groupId,
     name: group.name,
     id: group.groupId,
   }));
