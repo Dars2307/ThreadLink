@@ -1,10 +1,11 @@
+import { ArrowUpRight, Bot, FolderKanban, MessageSquarePlus, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ChatListRow, GroupManager, NewChatForm, type Choice } from "@/components/dashboard/chats";
 import { OnboardingCard } from "@/components/dashboard/onboarding";
-import { LoadError, PageHeader, Shell } from "@/components/dashboard/shell";
+import { LoadError, Shell } from "@/components/dashboard/shell";
 import { Badge, buttonStyles, Card, CardTitle, cx, EmptyState } from "@/components/ui";
 import {
   chatHref,
@@ -110,6 +111,41 @@ export default async function ChatsPage({
 
   return (
     <Shell>
+      <section className="tl-chat-home" aria-labelledby="chat-home-heading">
+        <div className="tl-chat-home-glow" aria-hidden />
+        <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center text-center">
+          <div className="tl-home-orb" aria-hidden>
+            <span />
+          </div>
+          <p className="tl-chat-home-kicker">THREADLINK WORKSPACE</p>
+          <h1 id="chat-home-heading" className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">
+            What&apos;s on your mind?
+          </h1>
+          <p className="tl-chat-home-copy mt-3 max-w-md text-sm leading-relaxed sm:text-[15px]">
+            Start a focused conversation, bring in the right agents, and keep the work connected to your projects.
+          </p>
+          <a href="#new-chat" className="tl-home-prompt mt-7 w-full text-left" aria-label="Create a new chat">
+            <span>Ask ThreadLink anything…</span>
+            <span className="tl-home-prompt-send" aria-hidden>
+              <ArrowUpRight className="size-4" />
+            </span>
+          </a>
+          <div className="mt-3 grid w-full gap-2 sm:grid-cols-3">
+            <a href="#new-chat" className="tl-home-quick">
+              <MessageSquarePlus aria-hidden className="size-4" />
+              <span>New chat</span>
+            </a>
+            <Link href="/dashboard/agents" className="tl-home-quick">
+              <Bot aria-hidden className="size-4" />
+              <span>Manage agents</span>
+            </Link>
+            <Link href="/dashboard/projects" className="tl-home-quick">
+              <FolderKanban aria-hidden className="size-4" />
+              <span>Open projects</span>
+            </Link>
+          </div>
+        </div>
+      </section>
       <OnboardingCard model={firstRun} projects={projectChoices} />
       {offlineOnly.length ? (
         <Card labelledBy="offline-title">
@@ -134,15 +170,18 @@ export default async function ChatsPage({
           </ul>
         </Card>
       ) : null}
-      <PageHeader
-        title="Chats"
-        description="Chat with one agent, two, or the whole team. Projects decide which folder the work happens in."
-        actions={
-          <a href="#new-chat" className={buttonStyles.primary}>
-            New chat
-          </a>
-        }
-      />
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-accent flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] uppercase">
+            <Sparkles aria-hidden className="size-3.5" /> Your workspace
+          </p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">Recent conversations</h2>
+          <p className="text-muted mt-1 text-sm">Pick up where you left off or find a conversation.</p>
+        </div>
+        <a href="#new-chat" className={buttonStyles.secondary}>
+          New chat
+        </a>
+      </header>
 
       <form
         method="get"

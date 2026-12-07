@@ -925,12 +925,15 @@ export function ChatView({
                   {liveRows.map((r, i) => (
                     <li
                       key={r.key}
-                      className="text-muted flex min-w-0 items-center gap-2.5 text-[13px]"
+                      className={cx(
+                        "text-muted flex min-w-0 items-center gap-2.5 text-[13px]",
+                        i === 0 && "tl-thinking-row",
+                      )}
                     >
-                      <span aria-hidden className="relative inline-flex size-2 shrink-0">
+                      <span aria-hidden className={cx("relative inline-flex shrink-0", i === 0 ? "tl-thinking-orb" : "size-2")}>
                         <span
                           className={cx(
-                            "tl-ping absolute inset-0 rounded-full",
+                            i === 0 ? "tl-thinking-orb-core" : "tl-ping absolute inset-0 rounded-full",
                             r.avatar === "claude"
                               ? "bg-live-claude"
                               : r.avatar === "codex"
@@ -938,16 +941,18 @@ export function ChatView({
                                 : "bg-accent",
                           )}
                         />
-                        <span
-                          className={cx(
-                            "relative inline-flex size-2 rounded-full",
-                            r.avatar === "claude"
-                              ? "bg-live-claude"
-                              : r.avatar === "codex"
-                                ? "bg-live-codex"
-                                : "bg-accent",
-                          )}
-                        />
+                        {i !== 0 ? (
+                          <span
+                            className={cx(
+                              "relative inline-flex size-2 rounded-full",
+                              r.avatar === "claude"
+                                ? "bg-live-claude"
+                                : r.avatar === "codex"
+                                  ? "bg-live-codex"
+                                  : "bg-accent",
+                            )}
+                          />
+                        ) : null}
                       </span>
                       <button
                         type="button"

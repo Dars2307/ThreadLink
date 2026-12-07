@@ -465,6 +465,164 @@ body:has(#tl-timeline) {
       0 5px 13px color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
+  /* Chats home: a deep, focused workspace that keeps the surrounding app's
+     information architecture, but brings the conversation prompt forward. */
+  .tl-chat-home {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.11);
+    border-radius: 1.75rem;
+    padding: clamp(2.5rem, 7vw, 5.5rem) 1.25rem clamp(2rem, 5vw, 3.75rem);
+    background:
+      radial-gradient(circle at 78% 12%, rgb(190 112 72 / 0.22), transparent 27%),
+      radial-gradient(circle at 20% 0%, rgb(116 131 255 / 0.18), transparent 34%),
+      linear-gradient(145deg, #111116 0%, #0c0c0f 68%);
+    color: #f7f7fb;
+    box-shadow: 0 24px 55px rgb(6 6 10 / 0.22);
+  }
+  .tl-chat-home::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgb(255 255 255 / 0.17) 0.65px, transparent 0.65px);
+    background-size: 8px 8px;
+    mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 42%, transparent 82%);
+    content: "";
+  }
+  .tl-chat-home-glow {
+    position: absolute;
+    top: -8rem;
+    left: -7rem;
+    width: 19rem;
+    height: 19rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.1);
+    filter: blur(54px);
+  }
+  .tl-home-orb {
+    position: relative;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid rgb(255 255 255 / 0.27);
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.92), transparent 21%),
+      radial-gradient(circle at 63% 68%, rgb(233 101 111 / 0.78), transparent 46%),
+      linear-gradient(140deg, #fdc5d0, #8e384c 48%, #351c45);
+    box-shadow: inset -7px -9px 12px rgb(27 9 23 / 0.54), 0 12px 33px rgb(231 94 118 / 0.3);
+  }
+  .tl-home-orb::after,
+  .tl-home-orb span {
+    position: absolute;
+    border: 1px solid rgb(255 255 255 / 0.26);
+    border-radius: inherit;
+    content: "";
+  }
+  .tl-home-orb::after {
+    inset: -7px;
+    opacity: 0.52;
+  }
+  .tl-home-orb span {
+    inset: 9px -12px;
+    opacity: 0.32;
+    transform: rotate(-27deg);
+  }
+  .tl-chat-home-kicker {
+    color: rgb(255 255 255 / 0.55);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+  .tl-chat-home-copy {
+    color: rgb(255 255 255 / 0.58);
+  }
+  .tl-home-prompt {
+    display: flex;
+    min-height: 5.25rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.21);
+    border-radius: 1rem;
+    padding: 1.1rem 1.15rem;
+    color: rgb(255 255 255 / 0.62);
+    background: rgb(255 255 255 / 0.035);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 32px rgb(0 0 0 / 0.22);
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  }
+  .tl-home-prompt:hover {
+    border-color: rgb(255 255 255 / 0.45);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .tl-home-prompt-send {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    background: linear-gradient(135deg, #ff7861, #e1483e);
+    color: #fff;
+    box-shadow: 0 5px 14px rgb(241 84 62 / 0.3);
+  }
+  .tl-home-quick {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 0.7rem;
+    padding: 0.65rem 0.75rem;
+    color: rgb(255 255 255 / 0.68);
+    background: rgb(255 255 255 / 0.035);
+    font-size: 0.75rem;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .tl-home-quick:hover {
+    border-color: rgb(255 255 255 / 0.25);
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+
+  /* A live job gets a quiet, physical indicator instead of a busy spinner. */
+  .tl-thinking-row {
+    min-height: 3rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+  .tl-thinking-orb {
+    position: relative;
+    display: inline-flex;
+    width: 2.1rem;
+    height: 2.1rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+    border-radius: 9999px;
+    background: radial-gradient(circle at 36% 34%, rgb(255 255 255 / 0.96), color-mix(in srgb, var(--accent-soft) 60%, transparent) 38%, transparent 68%);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 23%, transparent), inset 0 1px 1px rgb(255 255 255 / 0.7);
+  }
+  .tl-thinking-orb::before {
+    position: absolute;
+    inset: -5px;
+    border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+    border-radius: 9999px;
+    content: "";
+    animation: tl-thinking-orbit 2.8s ease-in-out infinite;
+  }
+  .tl-thinking-orb-core {
+    width: 0.78rem;
+    height: 0.78rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 34% 30%, #fff, var(--accent) 60%, color-mix(in srgb, var(--accent) 58%, #000));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .tl-side {
       background: var(--side);
@@ -549,6 +707,18 @@ body:has(#tl-timeline) {
 }
 .tl-pulse {
   animation: tl-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tl-thinking-orbit {
+  0%,
+  100% {
+    transform: scale(0.88) rotate(-14deg);
+    opacity: 0.32;
+  }
+  50% {
+    transform: scale(1.08) rotate(14deg);
+    opacity: 0.72;
+  }
 }
 
 /* Status "ping" (Tailwind's animate-ping, softer). Put .tl-ping on a sibling
@@ -855,6 +1025,7 @@ body:has(#tl-timeline) {
   }
   .tl-pulse,
   .tl-ping,
+  .tl-thinking-orb::before,
   .tl-shimmer-win,
   .tl-shimmer-copy,
   .tl-grow,
