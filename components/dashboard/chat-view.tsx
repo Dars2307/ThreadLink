@@ -1006,7 +1006,7 @@ export function ChatView({
           ) : null}
         </div>
 
-        <div className="shrink-0 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-5">
+        <div className="border-line-soft bg-surface shrink-0 border-t px-3 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3">
           <div className="mx-auto flex w-full max-w-[760px] flex-col gap-2">
             {loadError && items.length > 0 ? (
               <p role="alert" className="text-danger px-1 pb-1 text-xs">

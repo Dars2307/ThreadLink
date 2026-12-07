@@ -140,7 +140,7 @@ export function ProvenancePanel({
                     style={{ width: `${t.percent}%` }}
                     className={
                       t.key === "provider"
-                        ? "from-accent bg-gradient-to-r to-[#8b7bff]"
+                        ? "bg-accent"
                         : t.key === "startup"
                           ? "bg-seg2"
                           : "bg-seg1"

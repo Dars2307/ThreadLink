@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Backdrop } from "@/components/dashboard/backdrop";
-import { AnimatedDotField } from "@/components/ui/animated-dot-field";
+import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { cx } from "@/components/ui";
 import type { Backdrop as BackdropKind } from "@/lib/dashboard/appearance";
 
@@ -51,7 +51,7 @@ export function DashboardFrame({
           chat ? "flex min-h-0 flex-col overflow-hidden" : "lg:min-h-[calc(100dvh-1rem)]",
         )}
       >
-        {chat ? children : <><AnimatedDotField /><div className="relative z-10">{children}</div></>}
+        {chat ? children : <><FlickeringGrid /><div className="relative z-10">{children}</div></>}
       </main>
       {after}
     </div>

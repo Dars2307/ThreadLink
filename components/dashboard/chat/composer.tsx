@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, AtSign, ChevronDown, Plus, Sparkles } from "lucide-react";
+import { ArrowUp, AtSign, ChevronDown, Plus, Sparkles, X } from "lucide-react";
 import {
   memo,
   useActionState,
@@ -45,7 +45,7 @@ import { agentShortName } from "@/runtime/src/chat-presentation";
 /** The composer's textarea id: keyboard shortcuts focus it by id. */
 export const COMPOSER_ID = "tl-composer";
 /** The textarea grows with its text up to this many pixels, then scrolls. */
-const MAX_HEIGHT_PX = 240;
+const MAX_HEIGHT_PX = 160;
 
 function newKey(): string {
   try {
@@ -152,6 +152,7 @@ export const Composer = memo(function Composer({
   const [menu, setMenu] = useState<{ start: number; typed: string; index: number } | null>(null);
   const [attached, setAttached] = useState<Attached[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [projectHintVisible, setProjectHintVisible] = useState(true);
   const idempotencyKey = useRef<string | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -373,8 +374,8 @@ export const Composer = memo(function Composer({
         </ul>
       ) : null}
 
-      <div className="tl-composer-beam shadow-float">
-      <div className="tl-glass border-field relative flex flex-col gap-2.5 rounded-[22px] border py-2 pr-2 pl-3.5 sm:rounded-2xl sm:pt-3 sm:pr-3 sm:pb-2.5 sm:pl-4">
+      <div className={cx("tl-composer-beam", draft.trim() !== "" && "tl-composer-is-typing")}>
+      <div className="tl-glass border-field relative flex flex-col gap-1.5 rounded-[18px] border py-1.5 pr-1.5 pl-3 sm:rounded-xl sm:py-2 sm:pr-2 sm:pl-3.5">
         <label htmlFor={COMPOSER_ID} className="sr-only">
           Message
         </label>
@@ -395,7 +396,7 @@ export const Composer = memo(function Composer({
           aria-activedescendant={menu && filtered.length ? `${listId}-${menu.index}` : undefined}
           aria-describedby={`${ids}-hint ${ids}-outcome`}
           placeholder={placeholder}
-          className="text-foreground placeholder:text-subtle max-h-60 min-h-7 w-full resize-none bg-transparent py-0.5 text-base leading-normal outline-none disabled:opacity-60 sm:text-[15px]"
+          className="text-foreground placeholder:text-subtle max-h-48 min-h-6 w-full resize-none bg-transparent py-0.5 text-[15px] leading-normal outline-none disabled:opacity-60"
         />
         {menu && filtered.length ? (
           <ul
@@ -523,10 +524,13 @@ export const Composer = memo(function Composer({
           ? " Choose a project for this chat so the agents know which folder to work in."
           : ""}
       </p>
-      {!hasProject && !archived ? (
-        <p className="text-subtle px-1 text-xs">
-          Choose a project for this chat so the agents know which folder to work in.
-        </p>
+      {!hasProject && !archived && projectHintVisible ? (
+        <div role="status" className="border-warning/35 bg-warning-soft text-warning flex items-center justify-between gap-3 rounded-lg border px-2.5 py-2 text-xs">
+          <span>Choose a project when you want agents to make changes in a repository.</span>
+          <button type="button" onClick={() => setProjectHintVisible(false)} aria-label="Dismiss project reminder" className="hover:bg-warning/10 flex size-6 shrink-0 items-center justify-center rounded-md">
+            <X aria-hidden className="size-3.5" />
+          </button>
+        </div>
       ) : null}
       <p
         id={`${ids}-outcome`}

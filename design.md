@@ -11,15 +11,15 @@ accessibility requirement makes that unsafe.
 - **Chats** (`/dashboard/chats`) is a searchable, filterable conversation
   library. It does not contain the new-chat form.
 - **New chat** (`/dashboard/new-chat`) is the only creation flow.
-- **Chat detail** is deliberately excluded from this visual refresh. Do not
-  change its information hierarchy or composer without a separate brief.
+- **Chat detail** preserves its existing conversation hierarchy while its
+  composer receives the compact, docked treatment described below.
 
 ## Sources and implementation choices
 
 - **shadcn/ui:** sidebar composition (header, scrollable groups, footer and
   icon-collapse behaviour); use its accessibility and keyboard conventions.
-- **Magic UI:** an adapted Animated Grid Pattern supplies the optional moving
-  dot field. It is monochrome and uses no colour gradient.
+- **Magic UI:** an adapted Flickering Grid supplies the optional moving dot
+  field. It is deliberately low contrast and uses no colour gradient.
 - **Origin UI:** compact controls, labelled fields, cards and list rows follow
   its copy-and-own Tailwind composition approach.
 - **Lucide:** the sole icon set. Icons are 16px in rows and 18px in primary
@@ -43,7 +43,7 @@ No gradients. Do not use `linear-gradient`, `radial-gradient` or
 | ink | `#111111` | headings and primary text |
 | muted | `#686864` | supporting text |
 | line | `#D9D9D3` | borders |
-| accent | `#111111` | primary actions and selected navigation |
+| accent | `#4F46E5` | primary actions, focus and selected navigation |
 
 ### Dark theme
 
@@ -55,10 +55,12 @@ No gradients. Do not use `linear-gradient`, `radial-gradient` or
 | ink | `#F5F5F2` | headings and primary text |
 | muted | `#A1A19B` | supporting text |
 | line | `#2A2A2A` | borders |
-| accent | `#F5F5F2` | primary actions and selected navigation |
+| accent | `#A5B4FC` | primary actions, focus and selected navigation |
 
-Semantic status colours remain reserved for status only: success, warning and
-danger. They are never used as decorative accents.
+Status colours remain reserved for status only. Navigation icons may use a
+small, purposeful palette: violet (Home), blue (Chats), green (Agents), amber
+(Projects), rose (Notifications), and cyan (Settings). These colours never
+replace a text label or selected state.
 
 ## Surfaces and type
 
@@ -74,9 +76,10 @@ danger. They are never used as decorative accents.
 ## Dot field and motion
 
 - A moving dot field may appear only behind Home and non-chat page headers.
-- Dots use the current foreground at 8–12% opacity; no blur, glow or gradient.
-- Motion is transform/opacity-only, 20–40 seconds, and pauses when the tab is
-  hidden. It is disabled under `prefers-reduced-motion`.
+- The Flickering Grid uses small foreground squares at a maximum 12% opacity;
+  no blur, glow or gradient. It blends into the canvas rather than forming a
+  separate panel.
+- It softly varies square opacity and is disabled under `prefers-reduced-motion`.
 - Do not animate primary actions, data values or text.
 
 ## Page patterns
@@ -86,6 +89,10 @@ danger. They are never used as decorative accents.
 - **Chats:** title, search/filter toolbar, then dense conversation rows. Use
   one strong unread marker and status chips only when meaningful.
 - **New chat:** clear labelled form, no dashboard metrics.
+- **Chat detail:** a compact composer docks to the bottom edge. It grows only
+  as someone writes, has a stationary solid light rail when idle and a moving
+  rail while text is present. Repository guidance appears only as a dismissible
+  alert when relevant.
 - **Agents:** a fleet list/grid with provider, status, capability summary and
   next action. Do not hide readiness behind decorative cards.
 - **Projects:** practical folder/work summary with current state and recent
