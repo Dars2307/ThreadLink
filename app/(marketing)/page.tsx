@@ -86,7 +86,7 @@ export default function LandingPage() {
                 </Link>
               </Show>
               <Show when="signed-in">
-                <Link href="/dashboard" className={buttonStyles.primary}>
+                <Link href="/dashboard/chats" className={buttonStyles.primary}>
                   Open dashboard
                 </Link>
               </Show>
@@ -187,7 +187,7 @@ export default function LandingPage() {
               </Link>
             </Show>
             <Show when="signed-in">
-              <Link href="/dashboard" className={buttonStyles.primary}>
+              <Link href="/dashboard/chats" className={buttonStyles.primary}>
                 Open dashboard
               </Link>
             </Show>
