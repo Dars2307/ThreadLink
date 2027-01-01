@@ -19,6 +19,7 @@ import {
   type Executor,
   type TaskInput,
 } from "./executor.ts";
+import { clearHandoff, handoffRequested } from "./handoff.ts";
 import { repoInfo, type RepoInfo } from "./git.ts";
 import type { RuntimeIdentity } from "./platform.ts";
 import {
@@ -1165,7 +1166,7 @@ export class RuntimeEngine {
       found.push({
         linkId: l.linkId,
         sessionId: l.agentSessionId,
-        from: l.controllerDisplayName ?? "A ChatGPT conversation",
+        from: l.controllerDisplayName ?? "A linked conversation",
         conversation:
           local?.c.title ??
           l.conversation.displayName ??
@@ -1696,6 +1697,15 @@ export class RuntimeEngine {
     }
     const stop = () => this.wake();
     signal.addEventListener("abort", stop, { once: true });
+    // A request left over from an earlier hand-over must not stop this one.
+    clearHandoff(this.#o.configDir);
+    let handedOver = false;
+    const handoffTimer = setInterval(() => {
+      if (!handoffRequested(this.#o.configDir)) return;
+      handedOver = true;
+      this.wake();
+    }, 1_000);
+    handoffTimer.unref?.();
     let failures = 0;
     let idle = 0;
     let ready = false;
@@ -1719,7 +1729,7 @@ export class RuntimeEngine {
     try {
       this.#setStatus("starting");
       this.recoverTeamJobs();
-      while (!signal.aborted) {
+      while (!signal.aborted && !handedOver) {
         let delay: number;
         try {
           if (!ready) {
@@ -1818,10 +1828,11 @@ export class RuntimeEngine {
           this.#wake = null;
         }
       }
-      this.#setStatus("stopped");
+      this.#setStatus("stopped", handedOver ? "Moved to another terminal." : undefined);
       return "stopped";
     } finally {
       signal.removeEventListener("abort", stop);
+      clearInterval(handoffTimer);
       // Jobs already running finish (as before 0.11, when the loop itself ran
       // them); their leases and heartbeats continue until then.
       await Promise.allSettled([...this.#running.values()].map((r) => r.done));

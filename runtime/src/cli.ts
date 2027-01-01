@@ -12,6 +12,7 @@ import { ChatApiError, chatClientFor, type ChatApi } from "./chat-client.ts";
 import { runtimePlatform } from "./platform.ts";
 import { maskSessionId, NATIVE_SESSION_ID } from "./claude-sessions.ts";
 import type { RuntimeEngine } from "./engine.ts";
+import { requestHandoff, runtimeHolder } from "./handoff.ts";
 import {
   createEngine,
   runtimeContext,
@@ -41,7 +42,7 @@ import { ChatSession, runChatSession } from "./tui/session.ts";
 const USAGE = `ThreadLink Runtime (CLI)
 
   threadlink                 set up (first run) or show status
-  threadlink setup           sign in, choose your Claude conversation, connect ChatGPT
+  threadlink setup           sign in, choose your Claude conversation, connect your AI app
   threadlink run             deliver ThreadLink requests until Ctrl+C
   threadlink status          Runtime, workspaces, conversations and links
 
@@ -91,6 +92,8 @@ const ctx = runtimeContext();
 const workspace = resolve(values.workspace ?? process.cwd());
 const say = (m = "") => stdout.write(`${m}\n`);
 const tty = Boolean(stdin.isTTY);
+// What the user can actually type. Run from source there is no `threadlink` on PATH.
+const self = process.argv[1]?.endsWith(".ts") ? `node "${process.argv[1]}"` : "threadlink";
 
 async function ask(q: string, fallback = ""): Promise<string> {
   if (!tty || values.yes) return fallback;
@@ -191,11 +194,16 @@ function engineFor(api: ThreadLinkApi): RuntimeEngine {
 
 async function chooseConversations(engine: RuntimeEngine) {
   const list = await engine.discoverConversations(workspace);
+  if (list.length === 0 && !values.session) {
+    // Nothing to choose between, so do not ask.
+    await engine.attach(workspace, null, null);
+    say(`No saved Claude conversations in ${workspace} yet.`);
+    say("Each request will start a new one. To continue one conversation instead, open");
+    say("Claude Code in that folder, then run:");
+    say(`  ${self} attach`);
+    return;
+  }
   say(`Claude conversations in ${workspace}:`);
-  if (list.length === 0)
-    say(
-      "  (none yet - start Claude Code in this folder, or choose a new conversation per request)",
-    );
   list.forEach((c, i) =>
     say(
       `  ${String(i + 1).padStart(2)}) ${c.title ?? "Untitled conversation"}\n      Used ${ago(c.lastUsedAt)} · ${c.runtime}${c.busy ? " · in use now" : ""}${c.attached ? " · attached" : ""}`,
@@ -213,12 +221,7 @@ async function chooseConversations(engine: RuntimeEngine) {
     return;
   }
   if (!tty && !values.yes) return;
-  const answer = (
-    await ask(
-      list.length ? "Choose one or more (e.g. 1 or 1,3) [1]: " : "Choose [n]: ",
-      list.length ? "1" : "n",
-    )
-  ).toLowerCase();
+  const answer = (await ask("Choose one or more (e.g. 1 or 1,3), or n [1]: ", "1")).toLowerCase();
   if (answer === "n") {
     await engine.attach(workspace, null, null);
     say("Each request will start a new Claude conversation.");
@@ -238,7 +241,7 @@ async function approveLinks(engine: RuntimeEngine, wait: boolean): Promise<numbe
   let pending = await engine.refreshPendingLinks();
   if (!pending.length && wait && tty) {
     say(
-      "In ChatGPT, say “Link this chat to Claude Code”. Waiting up to 5 minutes (Ctrl+C to skip)…",
+      "In your AI app, say “Link this chat to Claude Code”. Waiting up to 5 minutes (Ctrl+C to skip)…",
     );
     const until = Date.now() + 5 * 60_000;
     while (!pending.length && Date.now() < until) {
@@ -258,6 +261,20 @@ async function approveLinks(engine: RuntimeEngine, wait: boolean): Promise<numbe
 }
 
 async function runForever(engine: RuntimeEngine): Promise<number> {
+  const holder = runtimeHolder(ctx.configDir);
+  if (holder !== null) {
+    say(`ThreadLink is already running on this computer (process ${holder}).`);
+    if (!(await confirm("Move it to this terminal?", false))) {
+      say("Left it running where it is.");
+      return 2;
+    }
+    say("Waiting for it to finish what it is doing…");
+    if (!(await requestHandoff(ctx.configDir))) {
+      say("It did not stop. Close that terminal or quit the app, then run:");
+      say(`  ${self} run`);
+      return 2;
+    }
+  }
   const stop = new AbortController();
   process.on("SIGINT", () => stop.abort());
   process.on("SIGTERM", () => stop.abort());
@@ -268,7 +285,7 @@ async function runForever(engine: RuntimeEngine): Promise<number> {
         `${e.outcome === "completed" ? "✓" : "✗"} ${e.title} (${e.conversation})${e.reason === "session_busy" ? " - Claude conversation is in use" : ""}`,
       );
     if (e.type === "link-request")
-      say(`Link request from “${e.link.from}” - run \`threadlink links\` to approve.`);
+      say(`Link request from “${e.link.from}”. To see and approve it, run:\n  ${self} links`);
     if (e.type === "restart-requested") say("Restart requested from ThreadLink - reconnecting.");
   });
   let last = "";
@@ -312,7 +329,7 @@ async function serverAgents(api: ThreadLinkApi): Promise<AgentRow[]> {
 /** The chat client for this computer's stored credential. Never asks for, or prints, a secret. */
 async function chatApi(): Promise<ChatApi> {
   const client = await chatClientFor(ctx, "terminal").catch(() => null);
-  if (!client) throw new Error("Not signed in on this computer. Run `threadlink setup` first.");
+  if (!client) throw new Error(`Not signed in on this computer. Run \`${self} setup\` first.`);
   return client;
 }
 
@@ -332,7 +349,7 @@ function promptSafePrinter(rl: { prompt(preserve?: boolean): void }) {
 
 async function signedInOrExplain(): Promise<ThreadLinkApi> {
   const api = await signedInApi(ctx);
-  if (!api) throw new Error("Not signed in on this computer. Run `threadlink setup` first.");
+  if (!api) throw new Error(`Not signed in on this computer. Run \`${self} setup\` first.`);
   return api;
 }
 
@@ -401,7 +418,8 @@ async function main(): Promise<number> {
     await chooseConversations(engine);
     await engine.heartbeat();
     say();
-    say(`Connect ChatGPT (once): add a connector with this URL and sign in:\n  ${url}/mcp`);
+    say("Connect your AI app (once): ChatGPT, Claude, Codex or another app with MCP connectors.");
+    say(`Already connected? Skip this. Otherwise add this URL there and sign in:\n  ${url}/mcp`);
     const linked = await approveLinks(engine, true);
     say();
     say(
@@ -411,7 +429,7 @@ async function main(): Promise<number> {
     );
     if (tty && !values.yes && (await confirm("Start delivering requests now?")))
       return runForever(engine);
-    say("Start any time with: threadlink run");
+    say(`Start any time with: ${self} run`);
     return 0;
   }
 
@@ -424,7 +442,7 @@ async function main(): Promise<number> {
   }
 
   const api = await signedInApi(ctx);
-  if (!api) throw new Error("Not signed in. Run `threadlink setup`.");
+  if (!api) throw new Error(`Not signed in. Run \`${self} setup\`.`);
   // Only `run` (and `setup`, `attach`) act as this computer's
   // Runtime. Every other command gets an engine that cannot register,
   // heartbeat or deliver (0.11 §4): the execution host is the desktop app or
@@ -522,7 +540,7 @@ async function main(): Promise<number> {
       return 0;
     }
     const p = pending[Number(positionals[1]) - 1];
-    if (!p) throw new Error(`Usage: threadlink ${command} <n> (see \`threadlink links\`)`);
+    if (!p) throw new Error(`Usage: ${self} ${command} <n> (see \`${self} links\`)`);
     if (command === "approve") await engine.approveLink(p.linkId);
     else await engine.declineLink(p.linkId);
     say(command === "approve" ? "Linked." : "Declined.");
@@ -546,7 +564,7 @@ main().then(
     const message =
       error instanceof ChatApiError
         ? error.status === 401
-          ? "This computer's ThreadLink sign-in has expired. Run `threadlink setup`."
+          ? `This computer's ThreadLink sign-in has expired. Run \`${self} setup\`.`
           : error.message
         : error instanceof ApiError
           ? error.kind === "access_denied"
