@@ -14,6 +14,7 @@ import {
   Search,
   Settings2,
   SquarePen,
+  Waves,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -288,6 +289,13 @@ function Rail({
                 </span>
               ) : null
             }
+          />
+          <NavRow
+            href="/dashboard/loom"
+            icon={Waves}
+            label="Loom"
+            active={isActive(pathname, "/dashboard/loom")}
+            onNavigate={onNavigate}
           />
           <NavRow
             href="/dashboard/notifications"
