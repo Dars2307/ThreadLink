@@ -112,10 +112,15 @@ export type NativeSession =
 
 const NATIVE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** Without this, Claude can answer early and end with "as reported above". */
+const FINAL_MESSAGE_ONLY =
+  "Only your final message is sent back; nothing you wrote before it is seen. Put the complete " +
+  "answer in that final message.";
+
 export function buildPrompt(task: TaskInput, native: NativeSession["mode"] = "fresh"): string {
   if (native === "worker") {
     return [
-      `[ThreadLink] A task from the user's linked ChatGPT conversation (task ${task.taskId}, priority ${task.priority}).`,
+      `[ThreadLink] A task from the user's linked conversation (task ${task.taskId}, priority ${task.priority}).`,
       `Title: ${task.title}`,
       "",
       "<task>",
@@ -125,13 +130,14 @@ export function buildPrompt(task: TaskInput, native: NativeSession["mode"] = "fr
       "You are ThreadLink's background worker for this project. You are NOT the user's open Claude",
       "Code conversation: they may be working in it right now, so do not assume they can see what",
       "you do here. Work in this workspace within your permissions, then reply with a concise",
-      "summary of what you did and the outcome; your reply is returned to ChatGPT through ThreadLink.",
+      "summary of what you did and the outcome; ThreadLink returns your reply to that conversation.",
       "If you could not complete the task, say why.",
+      FINAL_MESSAGE_ONLY,
     ].join("\n");
   }
   if (native !== "fresh") {
     return [
-      `[ThreadLink] A message from the user's linked ChatGPT conversation (task ${task.taskId}, priority ${task.priority}).`,
+      `[ThreadLink] A message from the user's linked conversation (task ${task.taskId}, priority ${task.priority}).`,
       `Title: ${task.title}`,
       "",
       "<task>",
@@ -139,7 +145,8 @@ export function buildPrompt(task: TaskInput, native: NativeSession["mode"] = "fr
       "</task>",
       "",
       "Continue in this conversation's context. Do the task within your permissions, then reply with a",
-      "concise answer; your reply is returned to ChatGPT through ThreadLink.",
+      "concise answer; ThreadLink returns your reply to that conversation.",
+      FINAL_MESSAGE_ONLY,
     ].join("\n");
   }
   return [
@@ -155,6 +162,7 @@ export function buildPrompt(task: TaskInput, native: NativeSession["mode"] = "fr
     "",
     "Do the task in this workspace within your permissions, then reply with a concise summary of what",
     "you did and the outcome. If you could not complete it, say why.",
+    FINAL_MESSAGE_ONLY,
   ].join("\n");
 }
 

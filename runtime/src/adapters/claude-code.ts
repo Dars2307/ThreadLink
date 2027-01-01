@@ -7,7 +7,14 @@ import {
   sessionExistsInWorkspace,
   type AgentsLister,
 } from "../claude-sessions.ts";
-import { ClaudeCodeExecutor, PERMISSION_MODES, type PermissionMode } from "../executor.ts";
+import {
+  ClaudeCodeExecutor,
+  PERMISSION_MODES,
+  type Executor,
+  type PermissionMode,
+} from "../executor.ts";
+import { billsPerToken } from "../team/discovery.ts";
+import { buildAgentEnv } from "../team/env.ts";
 import type { ConversationBinding, Detection, ExecutorOptions, ProviderAdapter } from "./types.ts";
 
 export type ClaudeAdapterOptions = {
@@ -44,6 +51,43 @@ function claudeVersion(command: string, spawnFn: typeof spawn): Promise<string |
   });
 }
 
+export const API_BILLING_MESSAGE =
+  "Claude Code on this computer is signed in with a pay-per-use API key, not your Claude " +
+  "plan, so ThreadLink did not run this. Run `claude auth logout`, then " +
+  "`claude auth login --claudeai`, and restart ThreadLink.";
+
+/** Asks with the same scrubbed environment a task runs in. Unreadable means no. */
+function apiKeyBilling(command: string, spawnFn: typeof spawn): Promise<boolean> {
+  return new Promise((resolve) => {
+    let out = "";
+    let child;
+    try {
+      child = spawnFn(command, ["auth", "status", "--json"], {
+        env: buildAgentEnv(process.env).env as NodeJS.ProcessEnv,
+        stdio: ["ignore", "pipe", "ignore"],
+        windowsHide: true,
+      });
+    } catch {
+      resolve(false);
+      return;
+    }
+    const timer = setTimeout(() => child.kill(), 15_000);
+    const done = (value: boolean) => {
+      clearTimeout(timer);
+      resolve(value);
+    };
+    child.stdout?.on("data", (d: Buffer) => (out += d.toString("utf8")));
+    child.on("error", () => done(false));
+    child.on("close", () => {
+      try {
+        done(billsPerToken(JSON.parse(out)));
+      } catch {
+        done(false);
+      }
+    });
+  });
+}
+
 export class ClaudeCodeAdapter implements ProviderAdapter {
   readonly id = "claude-code" as const;
   readonly displayName = "Claude Code";
@@ -51,6 +95,7 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
   readonly #home?: string;
   readonly #spawn: typeof spawn;
   readonly #listRunning: AgentsLister;
+  #apiKeyBilling = false;
 
   constructor(options: ClaudeAdapterOptions = {}) {
     this.#command = options.command ?? "claude";
@@ -61,6 +106,7 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
 
   async detect(): Promise<Detection> {
     const version = await claudeVersion(this.#command, this.#spawn);
+    this.#apiKeyBilling = version ? await apiKeyBilling(this.#command, this.#spawn) : false;
     return version
       ? { available: true, version }
       : {
@@ -113,9 +159,19 @@ export class ClaudeCodeAdapter implements ProviderAdapter {
     return new Set((await this.#listRunning()).map((r) => r.sessionId));
   }
 
-  createExecutor(workspace: string, binding: ConversationBinding, options: ExecutorOptions) {
+  createExecutor(
+    workspace: string,
+    binding: ConversationBinding,
+    options: ExecutorOptions,
+  ): Executor {
     const mode = (options.permissionMode ?? "plan") as PermissionMode;
     if (!PERMISSION_MODES.includes(mode)) throw new Error("Invalid Claude Code permission mode.");
+    if (this.#apiKeyBilling) {
+      return {
+        name: "claude-code",
+        execute: async () => ({ ok: false, error: API_BILLING_MESSAGE }),
+      };
+    }
     return new ClaudeCodeExecutor({
       cwd: workspace,
       command: this.#command,

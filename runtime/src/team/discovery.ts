@@ -120,6 +120,13 @@ export const KNOWN_CLAUDE_MODELS: readonly { id: string; displayName: string }[]
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const SAFE_TOKEN = /^[A-Za-z0-9._-]{1,40}$/;
+
+/** True when `claude auth status --json` shows an API key and no subscription. */
+export function billsPerToken(status: unknown): boolean {
+  if (typeof status !== "object" || status === null) return false;
+  const s = status as { loggedIn?: unknown; apiKeySource?: unknown; subscriptionType?: unknown };
+  return s.loggedIn === true && Boolean(s.apiKeySource) && !s.subscriptionType;
+}
 const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:\-[\]]{0,99}$/;
 
 // --- executables ----------------------------------------------------------------
@@ -509,6 +516,9 @@ export async function discoverClaude(options: DiscoveryOptions = {}): Promise<Pr
           typeof raw.subscriptionType === "string" && SAFE_TOKEN.test(raw.subscriptionType)
             ? raw.subscriptionType
             : null;
+        // A Console (pay-per-use) sign-in still reports "claude.ai": the API
+        // key it holds, with no subscription behind it, is what gives it away.
+        if (billsPerToken(raw)) authMethod = "api_key";
       }
     } catch {
       /* not JSON: treated as not authenticated below */
