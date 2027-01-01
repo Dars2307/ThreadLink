@@ -65,7 +65,9 @@ export type WorkerDeps = {
    */
   emitEvent?: (event: {
     taskId: string;
-    speaker: "user" | "chatgpt" | "claude_code" | "system";
+    sessionId: string;
+    claimRef: string;
+    speaker: "claude_code" | "system";
     event_type: string;
     content?: string;
     payload?: Record<string, unknown>;
@@ -147,7 +149,9 @@ export async function runClaimedTask(deps: WorkerDeps, task: TaskEnvelope): Prom
   }
   // Only now is the task really ours and really running.
   deps.onStarted?.({ taskId: task.taskId, title: task.title });
-  deps.emitEvent?.({ taskId: task.taskId, speaker: "claude_code", event_type: "task_started" });
+  // The server accepts events only under this worker's claim on the task.
+  const claim = { taskId: task.taskId, sessionId, claimRef };
+  deps.emitEvent?.({ ...claim, speaker: "claude_code", event_type: "task_started" });
 
   const heartbeat = setInterval(() => {
     api.heartbeat(task.taskId, sessionId, claimRef).catch((error: unknown) => {
@@ -194,7 +198,7 @@ export async function runClaimedTask(deps: WorkerDeps, task: TaskEnvelope): Prom
         result.artifacts,
       );
       log(`completed ${task.taskId}`);
-      deps.emitEvent?.({ taskId: task.taskId, speaker: "claude_code", event_type: "task_completed" });
+      deps.emitEvent?.({ ...claim, speaker: "claude_code", event_type: "task_completed" });
       deps.onOutcome?.({
         taskId: task.taskId,
         title: task.title,
@@ -216,7 +220,7 @@ export async function runClaimedTask(deps: WorkerDeps, task: TaskEnvelope): Prom
     else await api.fail(task.taskId, sessionId, claimRef, error);
     log(`failed ${task.taskId}${result.reason ? ` (${result.reason})` : ""}`);
     deps.emitEvent?.({
-      taskId: task.taskId,
+      ...claim,
       speaker: "system",
       event_type: "task_failed",
       ...(result.reason ? { payload: { reason: result.reason } } : {}),

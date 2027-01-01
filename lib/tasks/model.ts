@@ -88,6 +88,16 @@ export const progressInputSchema = agentTaskInputSchema
   .extend({ content: boundedText(TASK_LIMITS.messageBytes) })
   .strict();
 
+/** Speakers a runtime may write as; `user` and `chatgpt` are never its to claim. */
+export const taskEventInputSchema = agentTaskInputSchema
+  .extend({
+    speaker: z.enum(["claude_code", "system"]),
+    event_type: z.string().min(1).max(80),
+    content: z.string().max(4096).optional(),
+    payload: z.record(z.string(), z.unknown()).optional(),
+  })
+  .strict();
+
 export const artifactInputSchema = z
   .object({
     type: z.enum(ARTIFACT_TYPES),

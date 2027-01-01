@@ -90,6 +90,16 @@ describe("worker", () => {
     heartbeatMs: 5,
   });
 
+  it("emits lifecycle events under its own session and claim", async () => {
+    const emitEvent = vi.fn();
+    await processNextTask({ ...deps(fakeApi()), emitEvent });
+    const claim = { taskId: TASK.taskId, sessionId: SESSION, claimRef: "bridge-test" };
+    expect(emitEvent.mock.calls.map(([event]) => event)).toEqual([
+      { ...claim, speaker: "claude_code", event_type: "task_started" },
+      { ...claim, speaker: "claude_code", event_type: "task_completed" },
+    ]);
+  });
+
   it("claims, starts, reports progress and completes with the result", async () => {
     const api = fakeApi();
     expect(await processNextTask(deps(api))).toBe("completed");

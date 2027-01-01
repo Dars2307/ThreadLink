@@ -9,6 +9,7 @@ import {
   failInputSchema,
   progressInputSchema,
   taskEnvelopeSchema,
+  taskEventInputSchema,
   taskIdSchema,
   taskResultSchema,
   toTaskEnvelope,
@@ -149,6 +150,32 @@ export async function reportProgress(
         .parse(data);
       return { messageId: row.message_id, taskId: row.task_id, status: row.status };
     },
+  );
+}
+
+/** One Mission Control lifecycle event, written under the caller's task claim. */
+export async function recordTaskEvent(
+  db: ClientDatabase,
+  credentialHash: string,
+  taskId: unknown,
+  rawInput: unknown,
+): Promise<{ ok: true }> {
+  const id = validate(taskIdSchema, taskId);
+  const input = validate(taskEventInputSchema, rawInput);
+  return call(
+    db,
+    "record_task_event",
+    {
+      p_token_hash: credentialHash,
+      p_session_id: input.sessionId,
+      p_task_id: id,
+      p_claim_ref: input.claimRef,
+      p_speaker: input.speaker,
+      p_event_type: input.event_type,
+      p_content: input.content ?? null,
+      p_payload: input.payload ?? null,
+    },
+    () => ({ ok: true }),
   );
 }
 

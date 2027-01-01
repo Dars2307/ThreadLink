@@ -370,7 +370,9 @@ export class ThreadLinkApi {
   emitEvent(
     taskId: string,
     event: {
-      speaker: "user" | "chatgpt" | "claude_code" | "system";
+      sessionId: string;
+      claimRef: string;
+      speaker: "claude_code" | "system";
       event_type: string;
       content?: string;
       payload?: Record<string, unknown>;
