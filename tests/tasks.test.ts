@@ -7,6 +7,7 @@ import {
   createTask,
   getTaskResult,
   listInbox,
+  recordTaskEvent,
 } from "@/lib/client-api/tasks";
 import { completeInputSchema, createTaskInputSchema, TASK_LIMITS } from "@/lib/tasks/model";
 
@@ -214,5 +215,43 @@ describe("task operations", () => {
       error: null,
     });
     await expect(getTaskResult(db, HASH, T, S_C)).rejects.toMatchObject({ kind: "unavailable" });
+  });
+});
+
+describe("task events", () => {
+  const body = {
+    sessionId: S_G,
+    claimRef: "w1",
+    speaker: "claude_code",
+    event_type: "task_started",
+  };
+
+  it("passes the credential, session and claim to the database", async () => {
+    const rpc = vi.fn(async () => ({ data: { task_id: T }, error: null }));
+    await recordTaskEvent({ rpc } as unknown as ClientDatabase, HASH, T, body);
+    expect(rpc).toHaveBeenCalledWith("record_task_event", {
+      p_token_hash: HASH,
+      p_session_id: S_G,
+      p_task_id: T,
+      p_claim_ref: "w1",
+      p_speaker: "claude_code",
+      p_event_type: "task_started",
+      p_content: null,
+      p_payload: null,
+    });
+  });
+
+  it.each([
+    ["speaker user", { speaker: "user" }],
+    ["speaker chatgpt", { speaker: "chatgpt" }],
+    ["no claim", { claimRef: undefined }],
+    ["no session", { sessionId: undefined }],
+    ["a caller-chosen owner", { ownerUserId: "x" }],
+  ])("rejects %s before reaching the database", async (_name, change) => {
+    const rpc = vi.fn();
+    await expect(
+      recordTaskEvent({ rpc } as unknown as ClientDatabase, HASH, T, { ...body, ...change }),
+    ).rejects.toMatchObject({ kind: "invalid" });
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
